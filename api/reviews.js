@@ -15,8 +15,9 @@ export default async function handler(req,res) {
   try {
     let id=process.env.GOOGLE_PLACE_ID || discoveredId;
     if(!id) {
-      const search=await requestGoogle('https://places.googleapis.com/v1/places:searchText',key,'places.id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({textQuery:'LOTUS SCAPE LTD 647 686 1988 Mississauga Ontario Canada',regionCode:'CA',languageCode:'en',pageSize:1})});
-      id=search.places?.[0]?.id;
+      // Search by name only (Google finds nothing when the phone number is in the query), then pick the result with the business phone.
+      const search=await requestGoogle('https://places.googleapis.com/v1/places:searchText',key,'places.id,places.nationalPhoneNumber',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({textQuery:'LOTUS SCAPE LTD',regionCode:'CA',languageCode:'en',pageSize:10})});
+      id=(search.places||[]).find(p=>phoneDigits(p.nationalPhoneNumber)===expectedPhone)?.id;
       if(!id) return res.status(404).json({error:'Business not found'});
     }
     const place=await requestGoogle('https://places.googleapis.com/v1/places/'+encodeURIComponent(id)+'?languageCode=en',key,'id,displayName,nationalPhoneNumber,rating,userRatingCount,googleMapsUri,reviews');

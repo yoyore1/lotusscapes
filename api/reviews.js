@@ -16,7 +16,7 @@ export default async function handler(req,res) {
     let id=process.env.GOOGLE_PLACE_ID || discoveredId;
     if(!id) {
       // Search by name only (Google finds nothing when the phone number is in the query), then pick the result with the business phone.
-      const search=await requestGoogle('https://places.googleapis.com/v1/places:searchText',key,'places.id,places.nationalPhoneNumber',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({textQuery:'LOTUS SCAPE LTD',regionCode:'CA',languageCode:'en',pageSize:10})});
+      const search=await requestGoogle('https://places.googleapis.com/v1/places:searchText',key,'places.id,places.nationalPhoneNumber',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({textQuery:'LOTUS SCAPE LTD',regionCode:'CA',languageCode:'en',pageSize:10,includePureServiceAreaBusinesses:true})});
       id=(search.places||[]).find(p=>phoneDigits(p.nationalPhoneNumber)===expectedPhone)?.id;
       if(!id) return res.status(404).json({error:'Business not found'});
     }
